@@ -5,24 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Crimate로 만든 공학과 과학 애니메이션, 슬라이드, 글을 봅니다.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' https://gyubeomim.github.io/gb-ai-note/assets/crimate/; font-src 'self' https://gyubeomim.github.io; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://gyubeomim.github.io/gb-ai-note/assets/crimate/; font-src 'self' https://gyubeomim.github.io; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="favicon.svg"><title>Crimate Public</title>
 <link rel="stylesheet" href="https://gyubeomim.github.io/gb-ai-note/assets/crimate/fonts/pretendard-ab267b6e6d4e6bbb.css">
-<link rel="stylesheet" href="app.css?v=tests1">
-<script src="app.js?v=tests1" type="module"></script>
+<link rel="stylesheet" href="app.css?v=vault2">
+<script src="app.js?v=vault2" type="module"></script>
 </head>
 <body>
-<main id="files">
-  <header class="brand"><img src="favicon.svg" alt="" width="29" height="29"><h1>Crimate Public</h1></header>
+<main id="gate">
+  <form id="login" autocomplete="on">
+    <h1><img src="favicon.svg" width="36" height="36" alt="">Crimate Public</h1>
+    <label>아이디<input id="user" autocomplete="username" required autocapitalize="none" spellcheck="false" maxlength="80"></label>
+    <label>PIN<input id="pin" autocomplete="current-password" type="password" inputmode="numeric" required maxlength="128"></label>
+    <button type="submit">로그인</button>
+    <p id="login-error" role="alert"></p>
+  </form>
+</main>
+<main id="files" hidden>
+  <header class="brand"><img src="favicon.svg" alt="" width="29" height="29"><h1>Crimate Public</h1><button id="logout">로그아웃</button></header>
   <div class="library">
-    <nav id="tabs" aria-label="작업물 종류">
+    <div class="filter"><nav id="tabs" aria-label="작업물 종류">
       <a data-tab="post" href="?tab=post"><i data-icon="page"></i>포스팅</a>
       <a data-tab="animation" href="?tab=animation"><i data-icon="film"></i>애니메이션</a>
       <a data-tab="slides" href="?tab=slides"><i data-icon="screen"></i>슬라이드</a>
-      <a data-tab="tests" href="?tab=tests"><i data-icon="history"></i>테스트</a>
+      <a data-tab="tests" hidden href="?tab=tests"><i data-icon="history"></i>테스트</a>
     </nav>
-    <div class="search"><i data-icon="search"></i><input autocomplete="off" type="search" placeholder="제목, 키워드 또는 Hub ID 검색" aria-label="공개 자료 검색"></div>
-    <div class="listhead"><strong id="total" aria-live="polite">목록을 읽는 중…</strong><select id="order" aria-label="정렬"><option value="new">최신순</option><option value="name">제목순</option></select></div>
+    <div class="search"><i data-icon="search"></i><input autocomplete="off" type="search" placeholder="제목, 키워드 또는 Hub ID 검색" aria-label="공개 자료 검색"></div></div>
+    <div class="listhead"><strong id="total" aria-live="polite">목록을 읽는 중…</strong><select id="order" aria-label="정렬"><option value="new">최신순</option><option value="name">제목순</option></select>
+      <div id="views" role="group" aria-label="보기 방식">
+        <button data-mode="grid" title="여러 열로 보기" aria-label="여러 열로 보기"><i data-icon="grid"></i></button>
+        <button data-mode="list" title="목록으로 보기" aria-label="목록으로 보기"><i data-icon="list"></i></button>
+      </div>
+    </div>
     <ul id="items"></ul>
     <p id="empty" hidden></p>
   </div>

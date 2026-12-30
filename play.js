@@ -1,12 +1,15 @@
+import {unlock,readText} from './vault.js?v=2';
 const params=new URLSearchParams(location.search);
-const id=params.get('id'), revision=params.get('v');
+const id=params.get('id');
 if(params.get('solo')==='1')document.documentElement.classList.add('solo');
 const send=data=>parent.postMessage({channel:'public/1',...data},location.origin);
 try{
   if(!/^[a-z0-9_-]{1,120}$/i.test(id||'')) throw Error();
-  const response=await fetch('data/'+id+'.json?v='+encodeURIComponent(revision||''));
-  if(!response.ok)throw Error();
-  const data=await response.json(), slide=data.document.slides[0];
+  if(!await unlock()){
+    if(top===window)location.replace('./?play='+encodeURIComponent(id));
+    throw Error('locked');
+  }
+  const data=JSON.parse(await readText('data/'+id+'.json')), slide=data.document.slides[0];
   document.getElementById('lesson-data').textContent=JSON.stringify(data);
   const {width,height}=slide.appearance?.canvasSize||{width:1280,height:720};
   send({size:width/height,slides:data.document.slides.length});

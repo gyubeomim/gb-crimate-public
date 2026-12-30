@@ -1,0 +1,6 @@
+/media/
+/covers/
+/data/
+/plain/
+viewer-key.json
+.env*

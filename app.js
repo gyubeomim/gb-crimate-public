@@ -1,5 +1,8 @@
+import {unlock,readText,imageUrl,logout} from './vault.js?v=2';
 const $=id=>document.getElementById(id);
 const icons={
+ grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ list:'M3 5h2 M3 12h2 M3 19h2 M9 5h12 M9 12h12 M9 19h12',
  history:'M3 3v6h6 M3 9a9 9 0 1 1 .5 7 M12 7v5l3.5 2',
  page:'M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h5',
  film:'M3 4h18v16H3z M7 4v16 M17 4v16 M3 9h4 M17 9h4 M3 15h4 M17 15h4',
@@ -42,7 +45,18 @@ function rows(){
  if($('order').value==='name')filtered.sort((a,b)=>a.title.localeCompare(b.title,'ko',{numeric:true}));
  return filtered;
 }
+const pictures=new Map();
+const thumbnails=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+   if(!isIntersecting||!target.isConnected)continue;
+   thumbnails.unobserve(target);
+   const path=target.dataset.file;
+   if(!pictures.has(path))pictures.set(path,imageUrl(path));
+   pictures.get(path).then(url=>target.src=url).catch(()=>{pictures.delete(path);target.hidden=true;});
+ }
+},{rootMargin:'240px'});
 function list(){
+ thumbnails.disconnect();
  const url=address();
  for(const [key,value] of [['q',search.value.trim()],['sort',$('order').value==='name'?'name':'']]){
    if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
@@ -57,7 +71,7 @@ function list(){
    const li=document.createElement('li'),a=document.createElement('a'),title=document.createElement('b'),date=document.createElement('time');
    a.href=address(item.id);a.dataset.id=item.id;a.title=(item.number?'Hub #'+item.number+' · ':'')+(item.description||item.title);
    if(item.cover){
-     const img=new Image(58,40);img.alt='';img.loading='lazy';img.decoding='async';img.src=item.cover+'?v='+item.version;
+     const img=new Image(58,40);img.alt='';img.loading='lazy';img.decoding='async';img.dataset.file=item.cover;thumbnails.observe(img);
      a.append(img);
    }else a.append(icon(item.kind==='post'?'page':item.kind==='slides'?'screen':'film'));
    title.textContent=item.title;
@@ -111,7 +125,8 @@ async function full(){
  try{
    if(document.fullscreenElement)await document.exitFullscreen();
    else if($('work').requestFullscreen)await $('work').requestFullscreen();
-   else window.open(player.src.replace('play.html?','play.html?solo=1&'),'_blank','noopener');
+   else if(player.src)location.href=player.src.replace('play.html?','play.html?solo=1&');
+   else notice('이 브라우저에서는 전체 화면을 사용할 수 없습니다.');
  }catch{notice('이 브라우저에서는 전체 화면을 사용할 수 없습니다.');}
 }
 function key(code){
@@ -121,7 +136,20 @@ function key(code){
  else if(code==='KeyF')full();
  else if(code==='Escape'&&!document.fullscreenElement)location.href=$('back').href;
 }
-function open(row){
+async function articleMarkup(row){
+ let html=await readText(row.file);
+ if(!row.illustrated)return html;
+ const media=new Set(Array.from(html.matchAll(/src="\.\.\/(media\/[a-zA-Z0-9_.-]+)"/g),m=>m[1]));
+ await Promise.all([...media].map(async path=>{
+   const src=await imageUrl(path);
+   html=html.replaceAll('src="../'+path+'"','src="'+src+'"');
+ }));
+ return html.replace("img-src 'self' data:;","img-src 'self' data: blob:;")
+   .replace("media-src 'self';","media-src 'self' blob:;")
+   .replace('href="../article.css"','href="./article.css"')
+   .replaceAll('="../play.html?', '="./play.html?vault=2&amp;');
+}
+async function open(row){
  $('files').hidden=true;$('work').hidden=false;
  document.title=row.title+' · Crimate Public';
  $('title').textContent=row.title;$('title').title=row.title;
@@ -136,10 +164,10 @@ function open(row){
  if(article){
    $('stage').classList.add('article');
    if(!row.illustrated)player.setAttribute('sandbox','');
-   player.src=row.file+'?v='+row.version;
+   player.srcdoc=await articleMarkup(row);
  }else{
    const params=new URLSearchParams({id:row.playback||row.id,v:row.version,sdk:location.origin,controls:'1',autoplay:'1'});
-   player.src='play.html?'+params;
+   player.src='play.html?vault=2&'+params;
    addEventListener('message',e=>{
      if(e.origin!==location.origin||e.source!==player.contentWindow)return;
      const data=e.data||{};
@@ -177,19 +205,53 @@ function open(row){
    if(['Space','ArrowLeft','ArrowRight','KeyF','Escape'].includes(e.code)){e.preventDefault();key(e.code);}
  });
 }
-try{
- const response=await fetch('catalog.json',{cache:'no-cache'});
- if(!response.ok)throw Error();
- catalog=await response.json();
+function view(mode){
+ $('files').dataset.view=mode;
+ for(const button of $('views').children)button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+}
+for(const button of $('views').children)button.onclick=()=>{
+ view(button.dataset.mode);
+ localStorage.setItem('crimate.public.view',button.dataset.mode);
+};
+$('logout').onclick=logout;
+async function start(items){
+ catalog=items;
+ $('gate').hidden=true;
+ const play=query.get('play');
+ if(play&&/^[a-z0-9_-]{1,120}$/i.test(play)){
+   location.replace('./play.html?solo=1&controls=1&id='+encodeURIComponent(play));return;
+ }
+ const tests=document.querySelector('[data-tab="tests"]');
+ tests.hidden=!catalog.some(row=>row.test);
+ if(tab==='tests'&&tests.hidden)tab='animation';
+ view(localStorage.getItem('crimate.public.view')||(innerWidth<650?'list':'grid'));
  for(const row of catalog)row.search=[row.title,row.id,row.number?'#'+row.number:'',row.description,labels[row.kind],...row.tags].join(' ').toLowerCase();
  const row=active&&catalog.find(it=>it.id===active);
  if(row)tab=section(row);
  document.querySelector('[data-tab="'+tab+'"]').setAttribute('aria-current','page');
  search.value=query.get('q')||'';$('order').value=query.get('sort')==='name'?'name':'new';
- if(row)open(row);
+ if(row)await open(row);
  else{
+   $('files').hidden=false;
    if(active)notice('공개 목록에 없는 자료입니다.');
    list();search.oninput=list;$('order').onchange=list;
    if(history.state?.y)requestAnimationFrame(()=>scrollTo(0,history.state.y));
  }
-}catch{$('total').textContent='목록을 불러오지 못했습니다. 다시 시도해 주세요.';}
+}
+async function enter(submit){
+ const button=$('login').querySelector('button');
+ button.disabled=true;$('login-error').textContent='';
+ try{
+   const items=submit?await unlock($('user').value.trim(),$('pin').value):await unlock();
+   if(items){$('login').reset();await start(items);}
+   else if(submit){
+     $('login-error').textContent='아이디와 PIN을 확인해 주세요.';
+     $('pin').select();
+   }
+ }catch{
+   if(!$('gate').hidden)notice('자료를 열지 못했습니다. 새로고침해 주세요.');
+   else $('login-error').textContent='목록을 불러오지 못했습니다. 다시 시도해 주세요.';
+ }finally{button.disabled=false;}
+}
+$('login').onsubmit=e=>{e.preventDefault();enter(true);};
+enter(false);
