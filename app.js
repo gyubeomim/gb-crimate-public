@@ -161,6 +161,15 @@ $('browse').onclick=()=>{
  side(show);
 };
 small.onchange=()=>{if(viewer.open)side(defaultSide());};
+function markMotion(label,row){
+ if(row.kind!=='animation'||!row.animated)return;
+ const mark=document.createElement('i');
+ mark.className='motion-badge';
+ mark.title='애니메이션';
+ mark.setAttribute('role','img');
+ mark.setAttribute('aria-label',mark.title);
+ label.prepend(mark);
+}
 function showGroup(group,row){
  const list=$('neighbors');
  if(!sideGroup){
@@ -175,7 +184,7 @@ function showGroup(group,row){
        thumbnails.observe(img);link.append(img);
      }
      const label=document.createElement('span');
-     label.textContent=item.title;link.append(label);links.append(link);
+     label.textContent=item.title;markMotion(label,item);link.append(label);links.append(link);
    }
    list.replaceChildren(links);
    $('section').textContent=labels[tab];
@@ -222,7 +231,7 @@ function list(){
      const img=new Image(58,40);img.alt='';img.loading='lazy';img.decoding='async';img.dataset.file=item.cover;thumbnails.observe(img);
      a.append(img);
    }else a.append(icon(item.kind==='post'?'page':item.kind==='slides'?'screen':'film'));
-   title.textContent=item.title;title.title=item.title;
+   title.textContent=item.title;title.title=item.title;markMotion(title,item);
    const stamp=new Date(item.date);
    date.dateTime=item.date;
    date.textContent=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(stamp).replaceAll('-','.');

@@ -100,6 +100,16 @@ html:has(#files:not([hidden])):not(:has(#viewer[open])){scrollbar-gutter:stable}
 #views span{border-left:1px solid var(--line);margin-inline:4px 1px;padding-inline:10px 4px;font-size:12px;line-height:20px;color:var(--quiet)}
 #views button{display:grid;place-items:center;color:var(--quiet);width:33px;height:28px;border-radius:4px}
 #views button[aria-pressed=true]{background:var(--selected);color:var(--accent)}
+.motion-badge {
+  display: inline-grid; place-items: center; flex: none; vertical-align: middle;
+  width: 1.08em; height: 1.08em; margin-right: .39em; border-radius: 50%;
+  background: #098363; color: #fff;
+}
+.motion-badge::before {
+  content: ""; width: 44%; height: 52%; margin-left: 9%; background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+@media(prefers-color-scheme:dark){.motion-badge{background:#70dfb8;color:#10392d}}
 #items li b{letter-spacing:-.15px}
 [data-view=list] li+li{border-top:1px solid var(--line)}
 [data-view=list] li a{gap:clamp(12px,1.5vw,22px);padding-block:13px}
