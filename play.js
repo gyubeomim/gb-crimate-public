@@ -12,8 +12,8 @@ try{
   send({size:width/height,slides:data.document.slides.length});
   const player=document.createElement('script');
   player.type='module';
-  player.src='https://gyubeomim.github.io/gb-ai-note/assets/crimate/player-J4HSHMSA.js';
-  player.integrity='sha256-PNpqJ+Ow2NcgnS0dfBpkJjQ6Fw+pyAw+6gc3bFEcj+M=';
+  player.src='https://gyubeomim.github.io/gb-ai-note/assets/crimate/player-O2MSP2JI.js';
+  player.integrity='sha256-5vIZvxFmUhQaqnHol2vOyoJ1BXBghk6A5m2UvtCPnek=';
   player.crossOrigin='anonymous';
   player.onerror=()=>send({failure:true});
   // The public player decides which sequences are timed, including interactive worlds.

@@ -30,6 +30,9 @@ li a:hover,li a:focus-visible,#work header :is(a,button):hover,.controls button:
 li img{width:58px;height:40px;background:white;object-fit:contain;border:1px solid var(--line);border-radius:4px;flex:none}
 li b{font-size:14px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
 li time{font-size:12px;white-space:nowrap;margin-left:auto;color:var(--quiet);font-variant-numeric:tabular-nums}
+li time small{display:block;text-align:right;margin-top:3px;font-size:.94em}
+@media(max-width:440px){#tabs a{gap:3px;font-size:12px}#tabs i,#tabs svg{width:15px;height:15px}}
+@media(max-width:359px){#tabs a i{display:none}}
 li i{color:var(--quiet);width:18px}
 #empty{font-size:14px;color:var(--quiet);text-align:center;padding:42px 0}
 #work{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg)}
