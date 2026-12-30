@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://gyubeomim.github.io/gb-ai-note/assets/crimate/; font-src 'self' https://gyubeomim.github.io; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="favicon.svg"><title>Crimate Public</title>
 <link rel="stylesheet" href="https://gyubeomim.github.io/gb-ai-note/assets/crimate/fonts/pretendard-ab267b6e6d4e6bbb.css">
-<link rel="stylesheet" href="app.css?v=browser5">
-<script src="app.js?v=browser5" type="module"></script>
+<link rel="stylesheet" href="app.css?v=density6">
+<script src="app.js?v=density6" type="module"></script>
 </head>
 <body>
 <noscript>자료를 열려면 브라우저에서 자바스크립트를 켜세요.</noscript>
@@ -38,9 +38,11 @@
     <div class="search"><i data-icon="search"></i><input autocomplete="off" type="search" placeholder="제목, 키워드 또는 Hub ID 검색" aria-label="공개 자료 검색"></div></div>
     <div class="listhead"><strong id="total" aria-live="polite">목록을 읽는 중…</strong><select id="order" aria-label="정렬"><option value="new">최신순</option><option value="name">제목순</option></select>
       <div id="views" role="group" aria-label="보기 방식">
-        <button data-mode="grid" title="여러 열로 보기" aria-label="여러 열로 보기"><i data-icon="grid"></i></button>
-        <button data-mode="two" title="2열로 보기" aria-label="2열로 보기"><i data-icon="two"></i></button>
-        <button data-mode="list" title="목록으로 보기" aria-label="목록으로 보기"><i data-icon="list"></i></button>
+        <button data-mode="grid" title="카드 보기" aria-label="카드 보기"><i data-icon="grid"></i></button>
+        <button data-mode="list" title="리스트 보기" aria-label="리스트 보기"><i data-icon="list"></i></button>
+        <span aria-hidden="true">멀티컬럼</span>
+        <button data-mode="multi-grid" title="멀티컬럼 카드" aria-label="멀티컬럼 카드"><i data-icon="tiles"></i></button>
+        <button data-mode="multi-list" title="멀티컬럼 리스트" aria-label="멀티컬럼 리스트"><i data-icon="rows"></i></button>
       </div>
     </div>
     <ul id="items"></ul>

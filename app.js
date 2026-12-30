@@ -3,7 +3,8 @@ const $=id=>document.getElementById(id);
 const icons={
  panel:'M3 4h18v16H3z M10 4v16 M6 8h1 M6 12h1 M6 16h1',
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
- two:'M3 4h7v16H3z M14 4h7v16h-7z',
+ tiles:'M3 3h4v4H3z M10 3h4v4h-4z M17 3h4v4h-4z M3 10h4v4H3z M10 10h4v4h-4z M17 10h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z',
+ rows:'M2 5h7 M2 10h7 M2 15h7 M2 20h7 M15 5h7 M15 10h7 M15 15h7 M15 20h7',
  list:'M3 5h2 M3 12h2 M3 19h2 M9 5h12 M9 12h12 M9 19h12',
  history:'M3 3v6h6 M3 9a9 9 0 1 1 .5 7 M12 7v5l3.5 2',
  page:'M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h5',
@@ -221,7 +222,7 @@ function list(){
      const img=new Image(58,40);img.alt='';img.loading='lazy';img.decoding='async';img.dataset.file=item.cover;thumbnails.observe(img);
      a.append(img);
    }else a.append(icon(item.kind==='post'?'page':item.kind==='slides'?'screen':'film'));
-   title.textContent=item.title;
+   title.textContent=item.title;title.title=item.title;
    const stamp=new Date(item.date);
    date.dateTime=item.date;
    date.textContent=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(stamp).replaceAll('-','.');
@@ -467,12 +468,13 @@ addEventListener('keydown',e=>{
   if(!viewer.open||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,select,button,a'))return;
   if(['Space','ArrowLeft','ArrowRight','KeyF'].includes(e.code)){e.preventDefault();key(e.code);}
 });
+const modes=[...document.querySelectorAll('#views button')];
 const viewKey=()=> 'crimate.public.view.'+tab;
 function view(mode){
  $('files').dataset.view=mode;
- for(const button of $('views').children)button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+ for(const button of modes)button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
 }
-for(const button of $('views').children)button.onclick=()=>{
+for(const button of modes)button.onclick=()=>{
  const mode=button.dataset.mode;
  if(mode===$('files').dataset.view)return;
  view(mode);
@@ -496,8 +498,13 @@ async function start(items){
  const active=query.get('id');
  const row=active&&catalog.find(it=>it.id===active);
  if(row)tab=section(row);
- const saved=localStorage.getItem(viewKey());
- view([...$('views').children].some(button=>button.dataset.mode===saved)?saved:innerWidth<650?'list':'grid');
+ let saved=localStorage.getItem(viewKey());
+ if(saved==='two'){
+   saved='multi-grid';
+   localStorage.setItem(viewKey(),saved);
+ }
+ const initial=innerWidth<650?'list':tab==='post'?'multi-grid':'grid';
+ view(modes.some(button=>button.dataset.mode===saved)?saved:initial);
  document.querySelector('[data-tab="'+tab+'"]').setAttribute('aria-current','page');
  search.value=query.get('q')||'';$('order').value=query.get('sort')==='name'?'name':'new';
  $('files').hidden=false;
