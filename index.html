@@ -8,15 +8,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://gyubeomim.github.io/gb-ai-note/assets/crimate/; font-src 'self' https://gyubeomim.github.io; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="favicon.svg"><title>Crimate Public</title>
 <link rel="stylesheet" href="https://gyubeomim.github.io/gb-ai-note/assets/crimate/fonts/pretendard-ab267b6e6d4e6bbb.css">
-<link rel="stylesheet" href="app.css?v=vault2">
-<script src="app.js?v=vault2" type="module"></script>
+<link rel="stylesheet" href="app.css?v=vault3">
+<script src="app.js?v=vault3" type="module"></script>
 </head>
 <body>
-<main id="gate">
+<noscript>자료를 열려면 브라우저에서 자바스크립트를 켜세요.</noscript>
+<main id="gate" hidden>
   <form id="login" autocomplete="on">
     <h1><img src="favicon.svg" width="36" height="36" alt="">Crimate Public</h1>
     <label>아이디<input id="user" autocomplete="username" required autocapitalize="none" spellcheck="false" maxlength="80"></label>
     <label>PIN<input id="pin" autocomplete="current-password" type="password" inputmode="numeric" required maxlength="128"></label>
+    <div class="remember">
+      <label><input type="checkbox" id="remember-id">아이디 저장</label>
+      <label><input type="checkbox" id="keep-login">로그인 유지</label>
+    </div>
     <button type="submit">로그인</button>
     <p id="login-error" role="alert"></p>
   </form>

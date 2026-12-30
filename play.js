@@ -1,4 +1,4 @@
-import {unlock,readText} from './vault.js?v=2';
+import {unlock,readText} from './vault.js?v=3';
 const params=new URLSearchParams(location.search);
 const id=params.get('id');
 if(params.get('solo')==='1')document.documentElement.classList.add('solo');

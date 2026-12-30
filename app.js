@@ -1,4 +1,4 @@
-import {unlock,readText,imageUrl,logout} from './vault.js?v=2';
+import {unlock,readText,imageUrl,logout} from './vault.js?v=3';
 const $=id=>document.getElementById(id);
 const icons={
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -147,7 +147,7 @@ async function articleMarkup(row){
  return html.replace("img-src 'self' data:;","img-src 'self' data: blob:;")
    .replace("media-src 'self';","media-src 'self' blob:;")
    .replace('href="../article.css"','href="./article.css"')
-   .replaceAll('="../play.html?', '="./play.html?vault=2&amp;');
+   .replaceAll('="../play.html?', '="./play.html?vault=3&amp;');
 }
 async function open(row){
  $('files').hidden=true;$('work').hidden=false;
@@ -167,7 +167,7 @@ async function open(row){
    player.srcdoc=await articleMarkup(row);
  }else{
    const params=new URLSearchParams({id:row.playback||row.id,v:row.version,sdk:location.origin,controls:'1',autoplay:'1'});
-   player.src='play.html?vault=2&'+params;
+   player.src='play.html?vault=3&'+params;
    addEventListener('message',e=>{
      if(e.origin!==location.origin||e.source!==player.contentWindow)return;
      const data=e.data||{};
@@ -205,13 +205,19 @@ async function open(row){
    if(['Space','ArrowLeft','ArrowRight','KeyF','Escape'].includes(e.code)){e.preventDefault();key(e.code);}
  });
 }
+const viewKey=()=> 'crimate.public.view.'+tab;
 function view(mode){
  $('files').dataset.view=mode;
  for(const button of $('views').children)button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
 }
 for(const button of $('views').children)button.onclick=()=>{
- view(button.dataset.mode);
- localStorage.setItem('crimate.public.view',button.dataset.mode);
+ const mode=button.dataset.mode;
+ if(mode===$('files').dataset.view)return;
+ view(mode);
+ localStorage.setItem(viewKey(),mode);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   $('items').animate([{opacity:.65},{opacity:1}],{duration:145,easing:'ease-out'});
+ }
 };
 $('logout').onclick=logout;
 async function start(items){
@@ -224,10 +230,11 @@ async function start(items){
  const tests=document.querySelector('[data-tab="tests"]');
  tests.hidden=!catalog.some(row=>row.test);
  if(tab==='tests'&&tests.hidden)tab='animation';
- view(localStorage.getItem('crimate.public.view')||(innerWidth<650?'list':'grid'));
  for(const row of catalog)row.search=[row.title,row.id,row.number?'#'+row.number:'',row.description,labels[row.kind],...row.tags].join(' ').toLowerCase();
  const row=active&&catalog.find(it=>it.id===active);
  if(row)tab=section(row);
+ const saved=localStorage.getItem(viewKey());
+ view(['grid','list'].includes(saved)?saved:innerWidth<650?'list':'grid');
  document.querySelector('[data-tab="'+tab+'"]').setAttribute('aria-current','page');
  search.value=query.get('q')||'';$('order').value=query.get('sort')==='name'?'name':'new';
  if(row)await open(row);
@@ -238,20 +245,34 @@ async function start(items){
    if(history.state?.y)requestAnimationFrame(()=>scrollTo(0,history.state.y));
  }
 }
+const rememberedId='gb-crimate-public:user';
+$('user').value=localStorage.getItem(rememberedId)||'';
+$('remember-id').checked=!!$('user').value;
+$('remember-id').onchange=()=>{
+ if(!$('remember-id').checked)localStorage.removeItem(rememberedId);
+};
 async function enter(submit){
  const button=$('login').querySelector('button');
  button.disabled=true;$('login-error').textContent='';
  try{
-   const items=submit?await unlock($('user').value.trim(),$('pin').value):await unlock();
-   if(items){$('login').reset();await start(items);}
+   const user=$('user').value.trim();
+   const items=submit?await unlock(user,$('pin').value,$('keep-login').checked):await unlock();
+   if(items){
+     if(submit&&$('remember-id').checked)localStorage.setItem(rememberedId,user);
+     $('login').reset();await start(items);
+   }
    else if(submit){
      $('login-error').textContent='아이디와 PIN을 확인해 주세요.';
      $('pin').select();
    }
- }catch{
-   if(!$('gate').hidden)notice('자료를 열지 못했습니다. 새로고침해 주세요.');
+ }catch(error){
+   if(error.message==='remember')$('login-error').textContent='이 브라우저에서는 로그인 유지를 끄고 다시 시도해 주세요.';
+   else if(!$('work').hidden)notice('자료를 열지 못했습니다. 새로고침해 주세요.');
    else $('login-error').textContent='목록을 불러오지 못했습니다. 다시 시도해 주세요.';
- }finally{button.disabled=false;}
+ }finally{
+   button.disabled=false;
+   if($('work').hidden&&$('files').hidden)$('gate').hidden=false;
+ }
 }
 $('login').onsubmit=e=>{e.preventDefault();enter(true);};
 enter(false);

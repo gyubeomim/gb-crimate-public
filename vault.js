@@ -8,32 +8,79 @@ let key,files,header;
 async function decrypt(secret,bytes,path){
  return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),additionalData:utf8.encode(path)},secret,bytes.subarray(12));
 }
-export async function unlock(user,pin){
+// A persistent login uses a non-exportable CryptoKey. The marker also invalidates
+// restored pages if the user signed out in another tab.
+const loginMarker=session+':remember';
+function savedKey(method,value){
+ return new Promise((resolve,reject)=>{
+   const request=indexedDB.open(session,1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('vault');
+   request.onerror=()=>reject(request.error);
+   request.onsuccess=()=>{
+     const db=request.result;
+     try{
+       const tx=db.transaction('vault',method==='get'?'readonly':'readwrite');
+       const store=tx.objectStore('vault');
+       const action=method==='put'?store.put(value,'login'):store[method]('login');
+       tx.oncomplete=()=>resolve(action.result);
+       tx.onabort=()=>reject(tx.error);
+     }catch(error){reject(error);}
+     finally{db.close();}
+   };
+ });
+}
+async function forget(){
+ localStorage.removeItem(loginMarker);
+ await savedKey('delete').catch(()=>{});
+}
+export async function unlock(user,pin,keep=false){
  const previous=sessionStorage.getItem(session);
- if(user===undefined&&!previous)return null;
+ const remembered=localStorage.getItem(loginMarker);
+ let raw,candidate;
+ if(user===undefined&&!previous){
+   if(!remembered)return null;
+   const record=await savedKey('get').catch(()=>null);
+   if(!record||record.id!==remembered)return null;
+   candidate=record.key;
+ }
  if(!header){
    const response=await fetch('catalog.json',{cache:'no-cache'});
    if(!response.ok)throw Error('catalog');
    header=await response.json();
    if(!header.box||header.rounds!==1200000)throw Error('catalog');
  }
- let raw;
- if(user===undefined)raw=decode(previous);
- else{
-   const input=await crypto.subtle.importKey('raw',utf8.encode(user+'\0'+pin),'PBKDF2',false,['deriveBits']);
-   raw=await crypto.subtle.deriveBits({name:'PBKDF2',salt:decode(header.salt),iterations:header.rounds,hash:'SHA-256'},input,256);
+ if(!candidate){
+   if(user===undefined)raw=decode(previous);
+   else{
+     const input=await crypto.subtle.importKey('raw',utf8.encode(user+'\0'+pin),'PBKDF2',false,['deriveBits']);
+     raw=await crypto.subtle.deriveBits({name:'PBKDF2',salt:decode(header.salt),iterations:header.rounds,hash:'SHA-256'},input,256);
+   }
+   candidate=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
  }
- const candidate=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ let catalog;
  try{
-   const catalog=JSON.parse(text.decode(await decrypt(candidate,decode(header.box),'catalog-v1')));
-   key=candidate;files=new Map(Object.entries(catalog.files));
-   sessionStorage.setItem(session,encode(raw));
-   return catalog.rows;
+   catalog=JSON.parse(text.decode(await decrypt(candidate,decode(header.box),'catalog-v1')));
  }catch(error){
-   sessionStorage.removeItem(session);
-   if(error.name==='OperationError')return null;
-   throw error;
+   if(error.name!=='OperationError')throw error;
+   if(user===undefined){
+     sessionStorage.removeItem(session);
+     if(!previous&&remembered)await forget();
+   }
+   return null;
  }
+ if(user!==undefined&&keep){
+   const id=crypto.randomUUID();
+   try{
+     await savedKey('put',{id,key:candidate});
+     localStorage.setItem(loginMarker,id);
+   }catch{throw Error('remember');}
+   sessionStorage.removeItem(session);
+ }else if(user!==undefined){
+   if(remembered)await forget();
+   sessionStorage.setItem(session,encode(raw));
+ }else if(!previous&&localStorage.getItem(loginMarker)!==remembered)return null;
+ key=candidate;files=new Map(Object.entries(catalog.files));
+ return catalog.rows;
 }
 export async function read(path){
  const entry=files?.get(path);
@@ -54,8 +101,11 @@ function lock(){
  sessionStorage.removeItem(session);
  if(window===top)location.replace('./');
 }
-export function logout(){signal?.postMessage('logout');lock();}
+export async function logout(){
+ if(localStorage.getItem(loginMarker))await forget();
+ signal?.postMessage('logout');lock();
+}
 if(signal)signal.onmessage=e=>{if(e.data==='logout')lock();};
 addEventListener('pageshow',event=>{
- if(event.persisted&&key&&!sessionStorage.getItem(session))lock();
+ if(event.persisted&&key&&!sessionStorage.getItem(session)&&!localStorage.getItem(loginMarker))lock();
 });
