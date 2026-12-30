@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Crimate</title>
+  <style>
+    @media (prefers-color-scheme: light) {
+      #crimate-tile stop:first-child { stop-color: #fcfdff; }
+      #crimate-tile stop:last-child { stop-color: #e9f2ff; }
+      [data-icon-light-only] { display: inline; }
+      [data-icon-decoration] { fill: #81b7ef; opacity: 0.36; }
+      #crimate-slide { fill: #f8fbff; stroke: #316bab; }
+      [data-icon-ink] { stroke: #2e507c; }
+      #crimate-mint stop:first-child { stop-color: #80ecc5; }
+      #crimate-mint stop:last-child { stop-color: #35c995; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="crimate-tile" x1="8" y1="4" x2="54" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1b2b46"/>
+      <stop offset="1" stop-color="#0b1427"/>
+    </linearGradient>
+    <linearGradient id="crimate-mint" x1="38" y1="27" x2="53" y2="47" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#91f2cd"/>
+      <stop offset="1" stop-color="#35dba4"/>
+    </linearGradient>
+  </defs>
+  <rect data-icon-background="" width="64" height="64" rx="17" fill="url(#crimate-tile)"/>
+  <rect data-icon-light-only="" display="none" x="0.75" y="0.75" width="62.5" height="62.5" rx="16.25"
+        fill="none" stroke="#b8cce5" stroke-width="1.5"/>
+  <g id="crimate-symbol" transform="translate(32 32) scale(1.16) translate(-32 -32)">
+    <rect data-icon-decoration="" x="10.5" y="17" width="31" height="27" rx="6" transform="rotate(-9 26 30.5)" fill="#60a5fa" opacity="0.2"/>
+    <rect id="crimate-slide" x="11" y="21" width="31" height="26" rx="6" fill="#172b49" stroke="#79b7ff" stroke-width="3.5"/>
+    <path data-icon-ink="" d="M18.5 29.5h14M18.5 36h8" fill="none" stroke="#e5f0ff" stroke-width="3" stroke-linecap="round"/>
+    <circle data-icon-light-only="" display="none" cx="46" cy="37" r="11" fill="#164d3f" stroke="#24836a" stroke-width="1.4"/>
+    <path id="crimate-play" fill="url(#crimate-mint)" fill-rule="evenodd" d="M57 37a11 11 0 1 1-22 0 11 11 0 0 1 22 0ZM45.35 32.4a.9.9 0 0 0-1.4.75v7.7a.9.9 0 0 0 1.4.75l6.2-3.85a.9.9 0 0 0 0-1.5Z"/>
+  </g>
+</svg>
