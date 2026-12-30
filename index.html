@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://gyubeomim.github.io/gb-ai-note/assets/crimate/; font-src 'self' https://gyubeomim.github.io; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="favicon.svg"><title>Crimate Public</title>
 <link rel="stylesheet" href="https://gyubeomim.github.io/gb-ai-note/assets/crimate/fonts/pretendard-ab267b6e6d4e6bbb.css">
-<link rel="stylesheet" href="app.css?v=vault3">
-<script src="app.js?v=vault3" type="module"></script>
+<link rel="stylesheet" href="app.css?v=viewer4">
+<script src="app.js?v=viewer4" type="module"></script>
 </head>
 <body>
 <noscript>자료를 열려면 브라우저에서 자바스크립트를 켜세요.</noscript>
@@ -39,6 +39,7 @@
     <div class="listhead"><strong id="total" aria-live="polite">목록을 읽는 중…</strong><select id="order" aria-label="정렬"><option value="new">최신순</option><option value="name">제목순</option></select>
       <div id="views" role="group" aria-label="보기 방식">
         <button data-mode="grid" title="여러 열로 보기" aria-label="여러 열로 보기"><i data-icon="grid"></i></button>
+        <button data-mode="two" title="2열로 보기" aria-label="2열로 보기"><i data-icon="two"></i></button>
         <button data-mode="list" title="목록으로 보기" aria-label="목록으로 보기"><i data-icon="list"></i></button>
       </div>
     </div>
@@ -46,15 +47,17 @@
     <p id="empty" hidden></p>
   </div>
 </main>
-<main id="work" hidden>
+<dialog id="viewer" aria-labelledby="title">
+<section id="work" tabindex="-1" hidden>
   <header>
-    <a id="back" href="./" title="목록으로" aria-label="목록으로"><i data-icon="back"></i><img src="favicon.svg" alt="" width="26" height="26"></a>
     <h1 id="title"></h1>
     <button id="copy" type="button" title="링크 복사" aria-label="링크 복사"><i data-icon="link"></i></button>
     <a id="prev" aria-label="이전 작업" title="이전 작업"><i data-icon="left"></i></a>
     <a id="next" aria-label="다음 작업" title="다음 작업"><i data-icon="right"></i></a>
     <button id="full" type="button" title="전체 화면 (F)" aria-label="전체 화면"><i data-icon="expand"></i></button>
+    <button id="back" type="button" title="닫기 (Esc)" aria-label="닫기"><i data-icon="close"></i></button>
   </header>
+  <button id="shrink" type="button" title="전체 화면 종료 (F)" aria-label="전체 화면 종료"><i data-icon="shrink"></i></button>
   <div id="stage"></div>
   <div id="bar" hidden>
     <div class="controls">
@@ -68,7 +71,8 @@
     <select id="speed" aria-label="재생 속도" title="재생 속도"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
     <input id="seek" type="range" min="0" max="1" value="0" step="1" aria-label="재생 위치">
   </div>
-</main>
+</section>
+</dialog>
 <div id="notice" role="status" hidden></div>
 </body>
 </html>
