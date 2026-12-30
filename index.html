@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://gyubeomim.github.io/gb-ai-note/assets/crimate/; font-src 'self' https://gyubeomim.github.io; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="favicon.svg"><title>Crimate Public</title>
 <link rel="stylesheet" href="https://gyubeomim.github.io/gb-ai-note/assets/crimate/fonts/pretendard-ab267b6e6d4e6bbb.css">
-<link rel="stylesheet" href="app.css?v=viewer4">
-<script src="app.js?v=viewer4" type="module"></script>
+<link rel="stylesheet" href="app.css?v=browser5">
+<script src="app.js?v=browser5" type="module"></script>
 </head>
 <body>
 <noscript>자료를 열려면 브라우저에서 자바스크립트를 켜세요.</noscript>
@@ -50,6 +50,7 @@
 <dialog id="viewer" aria-labelledby="title">
 <section id="work" tabindex="-1" hidden>
   <header>
+    <button id="browse" type="button" aria-controls="siblings" aria-expanded="false" title="파일 목록" aria-label="파일 목록"><i data-icon="panel"></i></button>
     <h1 id="title"></h1>
     <button id="copy" type="button" title="링크 복사" aria-label="링크 복사"><i data-icon="link"></i></button>
     <a id="prev" aria-label="이전 작업" title="이전 작업"><i data-icon="left"></i></a>
@@ -58,6 +59,10 @@
     <button id="back" type="button" title="닫기 (Esc)" aria-label="닫기"><i data-icon="close"></i></button>
   </header>
   <button id="shrink" type="button" title="전체 화면 종료 (F)" aria-label="전체 화면 종료"><i data-icon="shrink"></i></button>
+  <nav id="siblings" aria-label="파일 목록" hidden>
+    <div class="side-heading"><strong id="section"></strong><span id="position"></span></div>
+    <div id="neighbors"></div>
+  </nav>
   <div id="stage"></div>
   <div id="bar" hidden>
     <div class="controls">

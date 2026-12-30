@@ -82,20 +82,20 @@ export async function unlock(user,pin,keep=false){
  key=candidate;files=new Map(Object.entries(catalog.files));
  return catalog.rows;
 }
-export async function read(path){
+export async function read(path,signal){
  const entry=files?.get(path);
  if(!entry||!/^[a-f0-9]{64}$/.test(entry.id))throw Error('asset');
- const response=await fetch('library/'+entry.id+'.bin');
+ const response=await fetch('library/'+entry.id+'.bin',{cache:'force-cache',signal});
  if(!response.ok)throw Error('unavailable');
  const bytes=await decrypt(key,new Uint8Array(await response.arrayBuffer()),path);
  if(!entry.gzip)return bytes;
  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-export async function readText(path){return text.decode(await read(path));}
-export async function imageUrl(path){
+export async function readText(path,signal){return text.decode(await read(path,signal));}
+export async function imageUrl(path,signal){
  const type={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',webm:'video/webm',svg:'image/svg+xml',avif:'image/avif'}[path.split('.').pop().toLowerCase()];
  if(!type)throw Error('media');
- return URL.createObjectURL(new Blob([await read(path)],{type}));
+ return URL.createObjectURL(new Blob([await read(path,signal)],{type}));
 }
 function lock(){
  sessionStorage.removeItem(session);
