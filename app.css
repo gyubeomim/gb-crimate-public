@@ -35,7 +35,7 @@ li time small{display:block;text-align:right;margin-top:3px;font-size:.94em}
 @media(max-width:359px){#tabs a i{display:none}}
 li i{color:var(--quiet);width:18px}
 #empty{font-size:14px;color:var(--quiet);text-align:center;padding:42px 0}
-#work{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg)}
+#work{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;background:var(--bg)}
 #work header{display:flex;align-items:center;gap:5px;padding:8px 16px;min-height:54px;border-bottom:1px solid var(--line);background:var(--surface)}
 #work header :is(a,button),.controls button{display:inline-flex;align-items:center;justify-content:center;width:33px;height:33px;border-radius:6px;color:var(--quiet);flex:none}
 #work header #back{gap:9px;width:auto;padding:0 5px}
