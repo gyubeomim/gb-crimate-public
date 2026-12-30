@@ -161,14 +161,21 @@ $('browse').onclick=()=>{
  side(show);
 };
 small.onchange=()=>{if(viewer.open)side(defaultSide());};
-function markMotion(label,row){
- if(row.kind!=='animation'||!row.animated)return;
+function thumbnail(row,width,height,lazy=false){
+ const frame=document.createElement('span');
+ frame.className='thumbnail';
+ const img=new Image(width,height);
+ img.alt='';img.decoding='async';img.dataset.file=row.cover;
+ if(lazy)img.loading='lazy';
+ thumbnails.observe(img);frame.append(img);
+ if(row.kind!=='animation'||!row.animated)return frame;
  const mark=document.createElement('i');
  mark.className='motion-badge';
  mark.title='애니메이션';
  mark.setAttribute('role','img');
  mark.setAttribute('aria-label',mark.title);
- label.prepend(mark);
+ frame.append(mark);
+ return frame;
 }
 function showGroup(group,row){
  const list=$('neighbors');
@@ -179,12 +186,9 @@ function showGroup(group,row){
      const link=document.createElement('a');
      link.title=item.title;link.dataset.id=item.id;
      connect(link,item);
-     if(item.cover){
-       const img=new Image(62,40);img.alt='';img.decoding='async';img.dataset.file=item.cover;
-       thumbnails.observe(img);link.append(img);
-     }
+     if(item.cover)link.append(thumbnail(item,62,40));
      const label=document.createElement('span');
-     label.textContent=item.title;markMotion(label,item);link.append(label);links.append(link);
+     label.textContent=item.title;link.append(label);links.append(link);
    }
    list.replaceChildren(links);
    $('section').textContent=labels[tab];
@@ -227,11 +231,9 @@ function list(){
  for(const item of filtered){
    const li=document.createElement('li'),a=document.createElement('a'),title=document.createElement('b'),date=document.createElement('time');
    a.dataset.id=item.id;a.title=(item.number?'Hub #'+item.number+' · ':'')+(item.description||item.title);
-   if(item.cover){
-     const img=new Image(58,40);img.alt='';img.loading='lazy';img.decoding='async';img.dataset.file=item.cover;thumbnails.observe(img);
-     a.append(img);
-   }else a.append(icon(item.kind==='post'?'page':item.kind==='slides'?'screen':'film'));
-   title.textContent=item.title;title.title=item.title;markMotion(title,item);
+   if(item.cover)a.append(thumbnail(item,58,40,true));
+   else a.append(icon(item.kind==='post'?'page':item.kind==='slides'?'screen':'film'));
+   title.textContent=item.title;title.title=item.title;
    const stamp=new Date(item.date);
    date.dateTime=item.date;
    date.textContent=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(stamp).replaceAll('-','.');

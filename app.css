@@ -100,11 +100,19 @@ html:has(#files:not([hidden])):not(:has(#viewer[open])){scrollbar-gutter:stable}
 #views span{border-left:1px solid var(--line);margin-inline:4px 1px;padding-inline:10px 4px;font-size:12px;line-height:20px;color:var(--quiet)}
 #views button{display:grid;place-items:center;color:var(--quiet);width:33px;height:28px;border-radius:4px}
 #views button[aria-pressed=true]{background:var(--selected);color:var(--accent)}
+.thumbnail { display: block; position: relative; min-width: 0; flex: none; }
+.thumbnail img { display: block; }
 .motion-badge {
-  display: inline-grid; place-items: center; flex: none; vertical-align: middle;
-  width: 1.08em; height: 1.08em; margin-right: .39em; border-radius: 50%;
-  background: #098363; color: #fff;
+  position: absolute; bottom: -3px; right: -4px;
+  display: grid; place-items: center; width: 16px; height: 16px;
+  border-radius: 50%; background: #098363; color: #fff;
+  box-shadow: 0 0 0 2px var(--surface);
 }
+:is([data-view=grid],[data-view=multi-grid]) .motion-badge {
+  width: 19px; height: 19px; right: 6px; bottom: 6px;
+  box-shadow: 0 0 0 2px #fff;
+}
+#neighbors .motion-badge { width: 14px; height: 14px; }
 .motion-badge::before {
   content: ""; width: 44%; height: 52%; margin-left: 9%; background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
@@ -118,13 +126,14 @@ html:has(#files:not([hidden])):not(:has(#viewer[open])){scrollbar-gutter:stable}
 [data-view=list] li time{font-size:12px}
 @media(max-width:650px){
  [data-view=list] li a{display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 12px}
- [data-view=list] li img,[data-view=list] li i{grid-row:1/3}
+ [data-view=list] li a>:is(.thumbnail,i){grid-row:1/3}
  [data-view=list] li b{font-size:14px;align-self:end}
  [data-view=list] li time{margin:0;align-self:start}
 }
 :is([data-view=grid],[data-view=multi-grid]) #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,273px),1fr));gap:24px 20px}
 :is([data-view=grid],[data-view=multi-grid]) li a{height:100%;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}
-:is([data-view=grid],[data-view=multi-grid]) li img{aspect-ratio:16/10;width:100%;height:auto;border-radius:9px;margin-bottom:5px}
+:is([data-view=grid],[data-view=multi-grid]) li img{aspect-ratio:16/10;width:100%;height:auto;border-radius:9px}
+[data-view=grid] li .thumbnail{margin-bottom:5px}
 :is([data-view=grid],[data-view=multi-grid]) li b{padding:0 3px;font-size:15px}
 :is([data-view=grid],[data-view=multi-grid]) li time{margin:0;padding:0 3px 5px}
 :is([data-view=grid],[data-view=multi-grid]) li a:hover{background:transparent;color:var(--accent)}
@@ -132,13 +141,14 @@ html:has(#files:not([hidden])):not(:has(#viewer[open])){scrollbar-gutter:stable}
 /* Empty tracks keep a filtered result at the same size as the rest of the library. */
 [data-view=multi-grid] #items{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:16px 14px}
 [data-view=multi-grid] li a{gap:5px}
-[data-view=multi-grid] li img{aspect-ratio:16/9;margin:0 0 2px;border-radius:7px}
+[data-view=multi-grid] li img{aspect-ratio:16/9;border-radius:7px}
+[data-view=multi-grid] li .thumbnail{margin-bottom:2px}
 [data-view=multi-grid] li b{padding:0 1px}
 [data-view=multi-grid] li time{margin-top:auto;padding:0 1px}
 [data-view=multi-list] #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,332px),1fr));column-gap:clamp(20px,2vw,34px)}
 [data-view=multi-list] li{border-bottom:1px solid var(--line)}
 [data-view=multi-list] li a{display:grid;grid-template-columns:80px minmax(0,1fr);gap:3px 12px;height:100%;padding-block:10px}
-[data-view=multi-list] li :is(img,i){grid-row:1/3}
+[data-view=multi-list] li a>:is(.thumbnail,i){grid-row:1/3}
 [data-view=multi-list] li img{width:100%;height:auto;aspect-ratio:16/10;border-radius:5px}
 [data-view=multi-list] li b{align-self:end}
 [data-view=multi-list] li time{margin:0;align-self:start}
@@ -181,7 +191,7 @@ html:has(#files:not([hidden])):not(:has(#viewer[open])){scrollbar-gutter:stable}
 #neighbors{overflow-y:auto;overscroll-behavior:contain;padding:2px 7px 12px;scrollbar-width:thin}
 #neighbors a{display:flex;align-items:center;gap:9px;min-height:56px;padding:8px;border-radius:6px;font-size:12px;line-height:1.38;font-weight:530}
 #neighbors img{flex:none;width:62px;height:40px;object-fit:contain;background:white;border-radius:4px;border:1px solid var(--line)}
-#neighbors span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#neighbors span:not(.thumbnail){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 #neighbors a:hover{background:var(--hover)}
 #neighbors a[aria-current]{background:var(--selected);color:var(--accent);font-weight:660}
 #neighbors a[aria-current] img{border-color:var(--accent)}
